@@ -663,6 +663,7 @@ class PdfGraphics {
     double? size;
     double? rise;
     var cursor = 0.0;
+    var first = true;
     for (final span in spans) {
       if (!identical(span.font, font) || span.size != size) {
         setFont(span.font, span.size);
@@ -674,12 +675,14 @@ class PdfGraphics {
         _buf.putString(' Ts ');
         rise = span.rise;
       }
-      if (span.x != cursor) {
-        // Td moves from the start of the previous span, not from the pen.
+      if (!first || span.x != cursor) {
+        // TJ advances the text matrix. Even at the same declared origin, Td
+        // resets it from the previous span's end to the previous line origin.
         PdfNumList([span.x - cursor, 0]).output(_page, _buf);
         _buf.putString(' Td ');
         cursor = span.x;
       }
+      first = false;
       _buf.putString('[');
       span.font.putText(_buf, span.text);
       _buf.putString(']TJ ');
@@ -731,22 +734,15 @@ class PdfGraphics {
     }());
 
     if (color is PdfColorCmyk) {
-      PdfNumList(<double>[
-        color.cyan,
-        color.magenta,
-        color.yellow,
-        color.black,
-      ]).output(_page, _buf);
+      PdfNumList(<double>[color.cyan, color.magenta, color.yellow, color.black])
+          .output(_page, _buf);
       _buf.putString(' k ');
     } else if (color is PdfColorGrey) {
       PdfNumList(<double>[color.red]).output(_page, _buf);
       _buf.putString(' g ');
     } else {
-      PdfNumList(<double>[
-        color!.red,
-        color.green,
-        color.blue,
-      ]).output(_page, _buf);
+      PdfNumList(<double>[color!.red, color.green, color.blue])
+          .output(_page, _buf);
       _buf.putString(' rg ');
     }
 
@@ -771,22 +767,15 @@ class PdfGraphics {
     }());
 
     if (color is PdfColorCmyk) {
-      PdfNumList(<double>[
-        color.cyan,
-        color.magenta,
-        color.yellow,
-        color.black,
-      ]).output(_page, _buf);
+      PdfNumList(<double>[color.cyan, color.magenta, color.yellow, color.black])
+          .output(_page, _buf);
       _buf.putString(' K ');
     } else if (color is PdfColorGrey) {
       PdfNumList(<double>[color.red]).output(_page, _buf);
       _buf.putString(' G ');
     } else {
-      PdfNumList(<double>[
-        color!.red,
-        color.green,
-        color.blue,
-      ]).output(_page, _buf);
+      PdfNumList(<double>[color!.red, color.green, color.blue])
+          .output(_page, _buf);
       _buf.putString(' RG ');
     }
 
@@ -882,14 +871,8 @@ class PdfGraphics {
     }());
 
     final s = t.storage;
-    PdfNumList(<double>[
-      s[0],
-      s[1],
-      s[4],
-      s[5],
-      s[12],
-      s[13],
-    ]).output(_page, _buf);
+    PdfNumList(<double>[s[0], s[1], s[4], s[5], s[12], s[13]])
+        .output(_page, _buf);
     _buf.putString(' cm ');
     _context.ctm.multiply(t);
 
