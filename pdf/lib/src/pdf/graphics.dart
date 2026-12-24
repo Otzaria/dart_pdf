@@ -734,15 +734,22 @@ class PdfGraphics {
     }());
 
     if (color is PdfColorCmyk) {
-      PdfNumList(<double>[color.cyan, color.magenta, color.yellow, color.black])
-          .output(_page, _buf);
+      PdfNumList(<double>[
+        color.cyan,
+        color.magenta,
+        color.yellow,
+        color.black,
+      ]).output(_page, _buf);
       _buf.putString(' k ');
     } else if (color is PdfColorGrey) {
       PdfNumList(<double>[color.red]).output(_page, _buf);
       _buf.putString(' g ');
     } else {
-      PdfNumList(<double>[color!.red, color.green, color.blue])
-          .output(_page, _buf);
+      PdfNumList(<double>[
+        color!.red,
+        color.green,
+        color.blue,
+      ]).output(_page, _buf);
       _buf.putString(' rg ');
     }
 
@@ -767,15 +774,22 @@ class PdfGraphics {
     }());
 
     if (color is PdfColorCmyk) {
-      PdfNumList(<double>[color.cyan, color.magenta, color.yellow, color.black])
-          .output(_page, _buf);
+      PdfNumList(<double>[
+        color.cyan,
+        color.magenta,
+        color.yellow,
+        color.black,
+      ]).output(_page, _buf);
       _buf.putString(' K ');
     } else if (color is PdfColorGrey) {
       PdfNumList(<double>[color.red]).output(_page, _buf);
       _buf.putString(' G ');
     } else {
-      PdfNumList(<double>[color!.red, color.green, color.blue])
-          .output(_page, _buf);
+      PdfNumList(<double>[
+        color!.red,
+        color.green,
+        color.blue,
+      ]).output(_page, _buf);
       _buf.putString(' RG ');
     }
 
@@ -871,8 +885,14 @@ class PdfGraphics {
     }());
 
     final s = t.storage;
-    PdfNumList(<double>[s[0], s[1], s[4], s[5], s[12], s[13]])
-        .output(_page, _buf);
+    PdfNumList(<double>[
+      s[0],
+      s[1],
+      s[4],
+      s[5],
+      s[12],
+      s[13],
+    ]).output(_page, _buf);
     _buf.putString(' cm ');
     _context.ctm.multiply(t);
 

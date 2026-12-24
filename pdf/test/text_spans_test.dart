@@ -121,6 +121,34 @@ void main() {
     );
   });
 
+  test(
+    'Pdf text spans reset repeated nonzero origins and move backwards',
+    () async {
+      final content = await _content((pdf, canvas) {
+        final font = PdfFont.helvetica(pdf);
+        canvas.drawTextSpans(
+          [
+            PdfTextSpan(font, 10, 'first', x: 30),
+            PdfTextSpan(font, 10, 'overlap', x: 30),
+            PdfTextSpan(font, 10, 'back', x: -10),
+          ],
+          50,
+          700,
+        );
+      });
+      expect(
+        _textObject(content),
+        matches(
+          RegExp(
+            r'^BT 50 700 Td 0 Tc 0 Tw 100 Tz 0 Tr '
+            r'/F\d+ 10 Tf 0 Ts 30 0 Td \[\(first\)\]TJ '
+            r'0 0 Td \[\(overlap\)\]TJ -40 0 Td \[\(back\)\]TJ ET $',
+          ),
+        ),
+      );
+    },
+  );
+
   test('Pdf text spans reset a rise of a single span, also negative', () async {
     final content = await _content((pdf, canvas) {
       final font = PdfFont.helvetica(pdf);
